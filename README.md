@@ -68,3 +68,6 @@ This starts the local studio server at `http://127.0.0.1:8000` and automatically
 ```bash
 python tests/test_photomate.py
 ```
+
+# Photomate-AI
+AI-powered photography chatbot and creative studio
