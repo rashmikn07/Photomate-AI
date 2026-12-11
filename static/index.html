@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhotoMate AI — Capture Your Mood. Create Your Story.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-header">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <rect x="3" y="7" width="30" height="23" rx="7" stroke="currentColor" stroke-width="2.2"/>
+            <path d="M12 7L14.2 4H21.8L24 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="18" cy="18.5" r="6" stroke="url(#pmGrad)" stroke-width="2.4"/>
+            <circle cx="27.5" cy="12.5" r="1.5" fill="currentColor"/>
+            <defs>
+              <linearGradient id="pmGrad" x1="12" y1="12" x2="24" y2="25">
+                <stop stop-color="#e9d5ff"/>
+                <stop offset="1" stop-color="#7c3aed"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">PhotoMate AI</div>
+          <div class="brand-tagline">Capture Your Mood. Create Your Story.</div>
+        </div>
+        <button class="icon-btn mobile-close" id="closeSidebarBtn" title="Close menu" aria-label="Close menu">✕</button>
+      </div>
+
+      <nav class="nav-list" aria-label="Studio Sections">
+        <button class="nav-item active" data-view="chat">
+          <span class="nav-icon">✨</span><span>AI Companion</span>
+        </button>
+        <button class="nav-item" data-view="poses">
+          <span class="nav-icon">🕺</span><span>Smart Pose Studio</span>
+        </button>
+        <button class="nav-item" data-view="analysis">
+          <span class="nav-icon">🔍</span><span>Photo Analysis &amp; Doctor</span>
+        </button>
+        <button class="nav-item" data-view="filters">
+          <span class="nav-icon">🎨</span><span>Smart Filter Studio</span>
+        </button>
+        <button class="nav-item" data-view="stylist">
+          <span class="nav-icon">👗</span><span>Outfit &amp; Colour Stylist</span>
+        </button>
+        <button class="nav-item" data-view="ideas">
+          <span class="nav-icon">💡</span><span>Photo Idea Generator</span>
+        </button>
+        <button class="nav-item" data-view="challenges">
+          <span class="nav-icon">🏆</span><span>Challenges &amp; Skills</span>
+        </button>
+        <button class="nav-item" data-view="journal">
+          <span class="nav-icon">📓</span><span>Personal Photo Journal</span>
+        </button>
+      </nav>
+
+      <!-- Chat History Drawer inside Sidebar -->
+      <div class="sidebar-sessions">
+        <div class="sessions-head">
+          <span>Studio Sessions</span>
+          <button class="mini-btn" id="newSessionBtn" title="Start a new chat session">+ New</button>
+        </div>
+        <div class="sessions-list" id="sessionsList"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="ai-status-pill" id="aiStatusPill" title="AI Engine Status">
+          <span class="status-dot"></span>
+          <span id="aiStatusText">Checking studio engine…</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="openSidebarBtn" title="Open menu" aria-label="Open menu">☰</button>
+          <div>
+            <h1 class="view-title" id="viewTitle">AI Photography Companion</h1>
+            <p class="view-subtitle" id="viewSubtitle">Your interactive creative director, lighting mentor &amp; photo studio</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="active-photo-chip hidden" id="activePhotoChip">
+            <img id="activePhotoThumb" src="" alt="Active session photo" />
+            <span>Active Photo</span>
+            <button class="chip-link" id="chipAnalyzeBtn" title="Analyze active photo">Analyze</button>
+            <button class="chip-link" id="chipFilterBtn" title="Edit in Filter Studio">Filter</button>
+          </div>
+          <button class="btn btn-soft" id="globalUploadBtn" title="Upload a photo to studio">
+            <span>📁</span><span>Upload</span>
+          </button>
+          <button class="btn btn-primary" id="globalCameraBtn" title="Open studio camera">
+            <span>📷</span><span>Camera</span>
+          </button>
+          <button class="icon-btn" id="themeToggleBtn" title="Toggle Dark / Light Mode" aria-label="Toggle theme">🌙</button>
+        </div>
+      </header>
+
+      <input type="file" id="globalFileInput" accept="image/*" hidden />
+
+      <!-- Global Toast / Error Banner -->
+      <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+      <!-- VIEW 1: AI Companion Chat Studio -->
+      <section class="studio-view active" id="view-chat">
+        <div class="chat-workspace">
+          <!-- Mode & Gear Bar -->
+          <div class="chat-toolbar">
+            <div class="mode-pills" role="group" aria-label="AI Studio Mode">
+              <button class="mode-pill active" data-mode="companion">✨ Companion</button>
+              <button class="mode-pill" data-mode="creative_director">🎬 Creative Director</button>
+              <button class="mode-pill" data-mode="lighting_doctor">💡 Lighting Doctor</button>
+              <button class="mode-pill" data-mode="caption_creator">✍️ Caption Creator</button>
+            </div>
+            <div class="chat-toolbar-right">
+              <select id="gearSelect" class="studio-select compact" title="Your camera gear for tailored advice">
+                <option value="Smartphone">📱 Smartphone</option>
+                <option value="DSLR / Mirrorless (50mm)">📸 DSLR / Mirrorless</option>
+                <option value="Beginner Compact / Phone">🌱 Beginner</option>
+              </select>
+              <button class="btn btn-ghost compact" id="clearChatBtn" title="Clear current conversation">🗑️ Clear Chat</button>
+            </div>
+          </div>
+
+          <!-- Welcome Screen + Chat Messages -->
+          <div class="chat-scroll" id="chatScroll">
+            <div class="welcome-hero" id="welcomeHero">
+              <div class="welcome-badge">PhotoMate AI • Personal Creative Studio</div>
+              <h2 class="welcome-heading">Welcome to PhotoMate ✨</h2>
+              <p class="welcome-copy">
+                Your creativity deserves to be captured.<br />
+                Let’s create something beautiful today!
+              </p>
+              <div class="suggested-grid">
+                <button class="suggest-btn" data-action="pose"><span>🕺</span>Find My Perfect Pose</button>
+                <button class="suggest-btn" data-action="analyze"><span>🔍</span>Analyze My Photo</button>
+                <button class="suggest-btn" data-action="photoshoot"><span>🎬</span>Create My Photoshoot</button>
+                <button class="suggest-btn" data-action="filters"><span>🎨</span>Explore Filters</button>
+                <button class="suggest-btn" data-action="ideas"><span>💡</span>Generate Photo Ideas</button>
+                <button class="suggest-btn" data-action="stylist"><span>👗</span>Style My Outfit</button>
+              </div>
+            </div>
+            <div class="messages-list" id="messagesList"></div>
+          </div>
+
+          <!-- Chat Composer -->
+          <form class="chat-composer" id="chatForm">
+            <div class="composer-attachment hidden" id="composerAttachment">
+              <img id="composerAttachThumb" src="" alt="Attached photo" />
+              <span>Photo attached to session memory</span>
+              <button type="button" id="detachPhotoBtn" title="Detach preview">✕</button>
+            </div>
+            <div class="composer-row">
+              <button type="button" class="icon-btn" id="chatUploadBtn" title="Upload photo to chat">🖼️</button>
+              <button type="button" class="icon-btn" id="chatCameraBtn" title="Take photo with camera">📷</button>
+              <button type="button" class="icon-btn" id="voiceInputBtn" title="Voice input (speech to text)">🎙️</button>
+              <input
+                type="text"
+                id="chatInput"
+                placeholder="Ask about poses, lighting, camera settings, or describe your photoshoot idea…"
+                autocomplete="off"
+              />
+              <button type="submit" class="btn btn-primary send-btn" id="chatSendBtn">Send ✨</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 2: Smart Pose Studio -->
+      <section class="studio-view" id="view-poses">
+        <div class="studio-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Smart Pose Studio &amp; Pose Match Assistant</h2>
+              <p>Filter poses by vibe, posture, and setting—each with visual framing guides and camera angles.</p>
+            </div>
+            <button class="btn btn-soft" id="poseResetBtn">Reset Filters</button>
+          </div>
+
+          <div class="pose-filters-bar">
+            <select id="poseGender" class="studio-select">
+              <option value="all">All Genders</option>
+              <option value="girls">Girls</option>
+              <option value="boys">Boys</option>
+              <option value="unisex">Unisex</option>
+            </select>
+            <select id="poseStyle" class="studio-select">
+              <option value="all">All Styles</option>
+              <option value="solo">Solo</option>
+              <option value="traditional">Traditional</option>
+              <option value="casual">Casual</option>
+              <option value="college">College</option>
+              <option value="natural_candid">Natural Candid</option>
+              <option value="mirror_selfie">Mirror Selfie</option>
+            </select>
+            <select id="poseLocation" class="studio-select">
+              <option value="all">Outdoor &amp; Indoor</option>
+              <option value="outdoor">Outdoor</option>
+              <option value="indoor">Indoor</option>
+            </select>
+            <select id="posePosture" class="studio-select">
+              <option value="all">All Postures</option>
+              <option value="standing">Standing</option>
+              <option value="sitting">Sitting</option>
+              <option value="walking">Walking</option>
+              <option value="mirror">Mirror Selfie</option>
+            </select>
+            <input type="text" id="poseSearch" class="studio-input" placeholder="Search (e.g. café, kurta, wall)…" />
+          </div>
+
+          <div class="poses-grid" id="posesGrid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: AI Photo Analysis & Lighting Doctor -->
+      <section class="studio-view" id="view-analysis">
+        <div class="studio-panel">
+          <div class="panel-header">
+            <div>
+              <h2>AI Photo Analysis, Lighting Doctor &amp; One Photo, Five Looks</h2>
+              <p>Real computer-vision inspection across lighting, composition, clarity, background, angle &amp; mood.</p>
+            </div>
+            <div class="header-btns">
+              <button class="btn btn-soft" id="analysisUploadBtn">📁 Upload Photo</button>
+              <button class="btn btn-primary" id="runAnalysisBtn">✨ Analyze Active Photo</button>
+            </div>
+          </div>
+
+          <div class="empty-studio-card" id="analysisEmpty">
+            <div class="empty-icon">🔍</div>
+            <h3>No Photo Selected Yet</h3>
+            <p>Upload or capture a photograph to inspect its lighting, composition, colour balance, visual mood, and 5 instant editing looks.</p>
+            <div class="header-btns">
+              <button class="btn btn-primary" id="analysisEmptyUpload">Choose Photo</button>
+              <button class="btn btn-soft" id="analysisEmptyCamera">Use Camera</button>
+            </div>
+          </div>
+
+          <div class="analysis-results hidden" id="analysisResults">
+            <div class="analysis-top-grid">
+              <div class="studio-card preview-card">
+                <img id="analysisPreviewImg" src="" alt="Analyzed photograph" />
+                <div class="palette-row" id="analysisPalette"></div>
+              </div>
+              <div class="studio-card score-hero-card">
+                <div class="score-ring-wrap">
+                  <div class="score-ring" id="analysisScoreRing">
+                    <span id="analysisScoreNum">--</span>
+                    <small>/100</small>
+                  </div>
+                  <div>
+                    <div class="eyebrow">Photo Mood Detector</div>
+                    <h3 id="analysisMoodTitle">—</h3>
+                    <p id="analysisMoodSummary">—</p>
+                  </div>
+                </div>
+                <div class="lighting-doctor-box" id="lightingDoctorBox"></div>
+                <div class="analysis-actions-row">
+                  <button class="btn btn-primary" id="generateFiveLooksBtn">🪄 One Photo, Five Looks</button>
+                  <button class="btn btn-soft" id="generateCaptionsBtn">✍️ Generate Mood Captions</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pillars-grid" id="analysisPillars"></div>
+
+            <!-- One Photo Five Looks output -->
+            <div class="studio-card hidden" id="fiveLooksSection">
+              <div class="section-subhead">
+                <h3>One Photo, Five Looks ✨</h3>
+                <p>Click any generated look to open and fine-tune it in Smart Filter Studio.</p>
+              </div>
+              <div class="five-looks-grid" id="fiveLooksGrid"></div>
+            </div>
+
+            <!-- Caption & Story Creator output -->
+            <div class="studio-card hidden" id="captionsSection">
+              <div class="section-subhead">
+                <h3>Caption &amp; Story Creator ✍️</h3>
+                <p>Original captions tailored to your photograph’s detected mood.</p>
+              </div>
+              <div class="captions-grid" id="captionsGrid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: Smart Filter Studio -->
+      <section class="studio-view" id="view-filters">
+        <div class="studio-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Smart Filter Studio</h2>
+              <p>Real OpenCV &amp; Pillow colour grading with draggable Before/After comparison and custom recipes.</p>
+            </div>
+            <div class="header-btns">
+              <button class="btn btn-soft" id="filterUploadBtn">📁 Upload Photo</button>
+              <a class="btn btn-soft hidden" id="downloadEditedBtn" download>⬇️ Save Edited Photo</a>
+              <button class="btn btn-primary hidden" id="saveToJournalBtn">📓 Save to Journal</button>
+            </div>
+          </div>
+
+          <div class="empty-studio-card" id="filterEmpty">
+            <div class="empty-icon">🎨</div>
+            <h3>Ready to Grade Your Frame</h3>
+            <p>Upload a photo or capture one with your camera to unlock 10 studio filters and live before/after comparison.</p>
+            <div class="header-btns">
+              <button class="btn btn-primary" id="filterEmptyUpload">Upload Photo</button>
+              <button class="btn btn-soft" id="filterEmptyCamera">Take Photo</button>
+            </div>
+          </div>
+
+          <div class="filter-workspace hidden" id="filterWorkspace">
+            <div class="compare-stage-card">
+              <div class="compare-labels">
+                <span class="badge-pill">Before</span>
+                <span class="badge-pill purple" id="activeFilterLabel">After • Natural Look</span>
+              </div>
+              <div class="compare-container" id="compareContainer">
+                <img id="compareBeforeImg" src="" alt="Original photo" />
+                <div class="compare-after-wrap" id="compareAfterWrap">
+                  <img id="compareAfterImg" src="" alt="Filtered photo" />
+                </div>
+                <div class="compare-divider" id="compareDivider">
+                  <div class="compare-handle">↔</div>
+                </div>
+                <input type="range" min="0" max="100" value="55" class="compare-range" id="compareSlider" aria-label="Before and after comparison slider" />
+              </div>
+            </div>
+
+            <div class="filter-controls-card">
+              <h3>10 Studio Presets</h3>
+              <div class="presets-grid" id="filterPresetsGrid"></div>
+
+              <div class="sliders-section">
+                <div class="sliders-head">
+                  <h4>Fine Studio Adjustments</h4>
+                  <button class="mini-btn" id="resetSlidersBtn">Reset</button>
+                </div>
+                <label class="slider-row">
+                  <span>Filter Intensity <strong id="valIntensity">100%</strong></span>
+                  <input type="range" id="sliderIntensity" min="0" max="150" value="100" />
+                </label>
+                <label class="slider-row">
+                  <span>Exposure <strong id="valExposure">0</strong></span>
+                  <input type="range" id="sliderExposure" min="-50" max="50" value="0" />
+                </label>
+                <label class="slider-row">
+                  <span>Contrast <strong id="valContrast">0</strong></span>
+                  <input type="range" id="sliderContrast" min="-50" max="50" value="0" />
+                </label>
+                <label class="slider-row">
+                  <span>Warmth <strong id="valWarmth">0</strong></span>
+                  <input type="range" id="sliderWarmth" min="-50" max="50" value="0" />
+                </label>
+                <label class="slider-row">
+                  <span>Vignette <strong id="valVignette">0%</strong></span>
+                  <input type="range" id="sliderVignette" min="0" max="100" value="0" />
+                </label>
+                <label class="slider-row">
+                  <span>Matte Fade <strong id="valFade">0%</strong></span>
+                  <input type="range" id="sliderFade" min="0" max="100" value="0" />
+                </label>
+              </div>
+
+              <div class="recipe-save-row">
+                <input type="text" id="recipeNameInput" class="studio-input" placeholder="Name this editing recipe (e.g. Velvet Dusk)…" />
+                <button class="btn btn-soft" id="saveRecipeBtn">💾 Save Recipe</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: Outfit & Colour Stylist -->
+      <section class="studio-view" id="view-stylist">
+        <div class="studio-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Outfit &amp; Colour Stylist</h2>
+              <p>Coordinate outfits, accessories &amp; colour palettes with your photography backdrop.</p>
+            </div>
+          </div>
+
+          <form class="stylist-form studio-card" id="stylistForm">
+            <div class="form-grid">
+              <label>
+                <span>Style Category</span>
+                <select id="stylistCategory" class="studio-select">
+                  <option value="traditional">Traditional Elegance</option>
+                  <option value="western">Western Editorial</option>
+                  <option value="college">College &amp; Campus</option>
+                  <option value="festival">Festival &amp; Occasion</option>
+                </select>
+              </label>
+              <label>
+                <span>Background / Location</span>
+                <select id="stylistBackground" class="studio-select">
+                  <option value="garden">Lush Garden / Nature</option>
+                  <option value="cafe">Warm Café / Indoor Wood</option>
+                  <option value="heritage">Heritage / Sandstone / Temple</option>
+                  <option value="beach">Beach / Sunset Horizon</option>
+                  <option value="studio">Minimal Studio / Night Street</option>
+                </select>
+              </label>
+              <label>
+                <span>Skin Undertone</span>
+                <select id="stylistUndertone" class="studio-select">
+                  <option value="neutral">Neutral</option>
+                  <option value="warm">Warm</option>
+                  <option value="cool">Cool</option>
+                </select>
+              </label>
+              <label>
+                <span>Visual Mood</span>
+                <select id="stylistMood" class="studio-select">
+                  <option value="dreamy">Dreamy Lavender</option>
+                  <option value="golden">Golden Hour Warmth</option>
+                  <option value="moody">Moody Editorial</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-actions">
+              <input type="text" id="stylistOccasion" class="studio-input" value="Golden hour portrait session" placeholder="Occasion (e.g. Diwali evening, college fest)…" />
+              <button type="submit" class="btn btn-primary">✨ Generate Styling Plan</button>
+            </div>
+          </form>
+
+          <div id="stylistOutput" class="stylist-output"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: Photo Idea Generator -->
+      <section class="studio-view" id="view-ideas">
+        <div class="studio-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Photo Idea Generator</h2>
+              <p>Select a mood or occasion for complete pose, lighting, background &amp; editing concepts.</p>
+            </div>
+          </div>
+
+          <div class="ideas-pills" id="ideaMoodPills"></div>
+          <div class="ideas-grid" id="ideasGrid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: Challenges & Skill Tracker -->
+      <section class="studio-view" id="view-challenges">
+        <div class="studio-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Smart Photography Challenges &amp; Skill Tracker</h2>
+              <p>Build your eye daily, earn XP across 5 core photography pillars, and unlock studio badges.</p>
+            </div>
+          </div>
+
+          <div class="challenges-layout">
+            <div class="studio-card today-challenge-card" id="todayChallengeCard"></div>
+            <div class="studio-card skills-tracker-card" id="skillsTrackerCard"></div>
+          </div>
+
+          <h3 class="sub-section-title">All Photography Challenges</h3>
+          <div class="challenges-grid" id="challengesGrid"></div>
+
+          <h3 class="sub-section-title">Studio Badges</h3>
+          <div class="badges-grid" id="badgesGrid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 8: Personal Photo Journal -->
+      <section class="studio-view" id="view-journal">
+        <div class="studio-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Personal Photo Journal &amp; Saved Recipes</h2>
+              <p>Your private SQLite creative archive of memories, albums, and custom editing recipes.</p>
+            </div>
+            <button class="btn btn-primary" id="newJournalModalBtn">+ Add Memory Entry</button>
+          </div>
+
+          <div class="journal-albums-bar" id="journalAlbumsBar"></div>
+          <div class="journal-grid" id="journalGrid"></div>
+
+          <h3 class="sub-section-title">Saved Editing Recipes</h3>
+          <div class="recipes-grid" id="recipesGrid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Camera Capture Modal -->
+  <div class="modal-backdrop hidden" id="cameraModal" role="dialog" aria-modal="true" aria-labelledby="cameraModalTitle">
+    <div class="modal-card camera-modal-card">
+      <div class="modal-head">
+        <h3 id="cameraModalTitle">Studio Camera Capture 📷</h3>
+        <button class="icon-btn" id="closeCameraModalBtn" aria-label="Close camera">✕</button>
+      </div>
+      <div class="camera-stage">
+        <video id="cameraVideo" autoplay playsinline muted></video>
+        <canvas id="cameraCanvas" hidden></canvas>
+        <div class="camera-grid-overlay hidden" id="cameraGridOverlay"></div>
+        <div class="camera-countdown hidden" id="cameraCountdown">3</div>
+        <div class="camera-error hidden" id="cameraError"></div>
+      </div>
+      <div class="camera-controls">
+        <button class="btn btn-soft" id="toggleGridBtn">Grid: Off</button>
+        <button class="btn btn-soft" id="toggleMirrorBtn">Mirror: On</button>
+        <button class="btn btn-soft" id="timerCaptureBtn">⏱️ 3s Timer</button>
+        <button class="btn btn-primary" id="snapPhotoBtn">📸 Capture Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save to Journal Modal -->
+  <div class="modal-backdrop hidden" id="journalModal" role="dialog" aria-modal="true" aria-labelledby="journalModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="journalModalTitle">Save to Personal Photo Journal 📓</h3>
+        <button class="icon-btn" id="closeJournalModalBtn" aria-label="Close journal modal">✕</button>
+      </div>
+      <form id="journalForm" class="journal-form">
+        <label>
+          <span>Title</span>
+          <input type="text" id="journalTitle" class="studio-input" required placeholder="e.g. Lavender Dusk Rooftop" />
+        </label>
+        <label>
+          <span>Album</span>
+          <input type="text" id="journalAlbum" class="studio-input" value="Favorites" placeholder="Favorites, College, Sunset…" />
+        </label>
+        <label>
+          <span>Caption</span>
+          <input type="text" id="journalCaption" class="studio-input" placeholder="Short aesthetic caption…" />
+        </label>
+        <label>
+          <span>Memory Note</span>
+          <textarea id="journalMemory" class="studio-input" rows="3" placeholder="Lighting conditions, story behind the frame, or camera notes…"></textarea>
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelJournalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Memory ✨</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+data/*
+!data/.gitkeep
+.venv/
+venv/
+*.db
+*.sqlite3
+
+# Extra protection
+.env.*
+!.env.example
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.egg-info/
+.pytest_cache/

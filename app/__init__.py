@@ -1,0 +1,1 @@
+"""PhotoMate AI application package."""
